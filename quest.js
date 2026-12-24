@@ -161,6 +161,7 @@ const VIEW={
     const p=PLACES.find(p=>p.id===view.id),d=S.days[cur]||{},xs=acts().filter(a=>placeOf(a.id)===p&&(!S.off[a.id]||d[a.id])),t=xs.reduce((n,a)=>n+(d[a.id]?.s||0),0);
     return head(p.n,p.id==='bar'?'O que você fizer aqui tira pontos':t?`${sg(t)} pontos hoje`:'O que você fez hoje?')+`<div class="card">${xs.map(a=>row(a,d[a.id])).join('')||'<p class="empty">As atividades daqui estão escondidas. Mostre de novo em Ajustes.</p>'}</div>`;
   },
+  add:()=>head('O que você fez?',`${total(cur)} de ${goalOf(cur)} pontos hoje`)+groupList(),
   menu:()=>head('Menu')+`<div class="card">${[['hero','','heroi','Herói e missões'],['tab','hist','hist','Histórico'],['tab','hoje','lista','Todas as atividades'],['look','','diario','Aparência do herói'],['tab','conf','conf','Ajustes']].map(([a,t,i,n])=>`<button class="row link" data-a="${a}" data-t="${t}"><span class="tile">${icon(i)}</span><strong class="txt">${n}</strong>${icon('next')}</button>`).join('')}</div>`,
   hero(){
     const q=S.q,c=condition(Date.now()),m=mood(c),nx=TIERS[tierI(q.l)+1],guard=(q.l+1)%10===0,p=power(c,q.hp),n=guardNeed(q.l);
@@ -190,7 +191,8 @@ const VIEW={
 const presets=a=>a.t==='sleep'?[360,420,480,540]:a.id==='trabalho'?[240,360,480,540]:a.max>=120?[30,60,120,180]:[10,15,30,45,60];
 let view=null;
 function paintDlg(){if(!view)return;$('#dlg').innerHTML=VIEW[view.k]();if(!$('#dlg').open){$('#dlg').showModal();$('#dlg').scrollTop=0}}
-function show(v){const y=view&&view.k===v.k;view=v;paintDlg();if(!y)$('#dlg').scrollTop=0}
+/* A lista de adicionar volta para onde estava depois de escolher o tempo */
+function show(v){const D=$('#dlg');if(view)view.y=D.scrollTop;const y=v.y||0;view=v;paintDlg();D.scrollTop=y}
 
 let ed=null;
 function lookSheet(){
@@ -206,7 +208,7 @@ function preview(){
 }
 const QUEST_DO={
   look(){ed={...lookOf(),name:S.q.name};view=null;lookSheet();if(!$('#dlg').open)$('#dlg').showModal();$('#dlg').scrollTop=0},
-  menu(){show({k:'menu'})},hero(){tick();show({k:'hero'})},
+  add(){show({k:'add'})},menu(){show({k:'menu'})},hero(){tick();show({k:'hero'})},
   place(b){const p=PLACES.find(p=>p.id===b.id);if(!p)return;scene.goTo(p);show({k:'place',id:p.id})},
   back(){show(sh.back)},
   lk(b){ed[b.k]=+b.d;ed.name=$('#hname').value;const y=$('#dlg').scrollTop;lookSheet();$('#dlg').scrollTop=y},

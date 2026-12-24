@@ -1,5 +1,5 @@
 // Rede primeiro, cache quando estiver sem internet.
-const C = 'idlelife-3';
+const C = 'idlelife-4';
 const FILES = ['./', 'icons.js', 'city.js', 'quest.js', 'manrope.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
