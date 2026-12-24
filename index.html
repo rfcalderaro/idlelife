@@ -40,7 +40,7 @@ h1,h2,h3,p{margin:0}
 .sun{position:absolute;right:44px;bottom:0;width:76px;height:76px;border-radius:50%;background:#ffd15c;box-shadow:0 0 0 14px #ffd15c33,0 0 0 30px #ffd15c1c;transition:transform .8s cubic-bezier(.2,.8,.3,1)}
 .hill{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:58px;display:block}
 .hill .a{fill:#262c5e}.hill .b{fill:var(--bg)}
-.sky>.top,.sky>.score{position:relative;z-index:1}
+.sky>.top,.sky>.score,.sky>.lvl{position:relative;z-index:1}
 .top{display:flex;align-items:center;justify-content:space-between}
 .top button{width:44px;height:44px;border-radius:50%;font-size:24px;line-height:1}
 .top button:disabled{opacity:.3}
@@ -48,7 +48,6 @@ h1,h2,h3,p{margin:0}
 .score{margin-top:8px}
 .score b{display:block;font-size:68px;line-height:1;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 .score p{margin-top:6px;font-size:15px}
-.score .lvl{font-weight:650}
 
 main{padding:8px 16px 0}
 section{margin-top:20px}
@@ -111,6 +110,25 @@ dialog .hint{color:var(--soft);font-size:14.5px;margin-top:2px}
 label{display:block;margin-top:14px;font-weight:600;font-size:15px}
 .sess{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);min-height:48px;overflow-wrap:anywhere}
 .sess button{color:var(--bad);min-height:44px;padding:0 6px;font-weight:600}
+
+/* Quest: roxo e ouro nos dois temas */
+#p-quest{--card:#291733;--ink:#f6e9d9;--soft:#c5aec4;--line:#59405f;--tint:#4a2f56;--accent:#ffd97a;--accent-ink:#2a1433;--good:#8fe3a4;--bad:#ff9a8a;background:#1b0f24;color:var(--ink);min-height:100dvh;margin-bottom:calc(-88px - env(safe-area-inset-bottom));padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.stage{position:relative}#stage{display:block;width:100%;height:calc(270px + env(safe-area-inset-top))}
+#zone{position:absolute;left:16px;top:calc(14px + env(safe-area-inset-top));padding:4px 12px;border-radius:12px;background:#1b0f24cc;color:#ffd97a;font-size:14px;font-weight:650}
+#quest{padding-top:14px}#quest section{margin-top:26px}
+.qhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.qhead h1{font-size:26px;color:#ffd97a;overflow-wrap:anywhere}.qhead p{white-space:nowrap;color:var(--soft)}
+#quest h2{color:#ffd97a;margin-left:0}
+.qbars div:not(.bar){display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.qbars span{width:40px}.qbars b{width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.bar{flex:1;height:12px;border-radius:6px;background:#120819;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;background:#ffd97a;transition:width .4s}.bar.hp i{background:#e0483a}.bar.low i{background:#ff9a8a}.bar.at i{background:#8fe3a4}
+.qcard{background:var(--card);border-radius:14px;padding:4px 14px}
+.say{margin:14px 0;padding:12px 14px}.say strong{font-size:17px}.say p{color:var(--soft);font-size:15px;margin-top:2px}.say.m-bad,.say.m-ko{background:#5a1f2c}.say.m-bad p,.say.m-ko p{color:#f3cfc8}.say.m-top{background:#6b3d17}.say.m-top p{color:#f3dcc4}
+.qrow{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0}.qrow+.qrow,.qattr+.qattr{border-top:1px solid var(--line)}
+.qrow.log{min-height:0;align-items:baseline;font-size:15px}.qrow.log>small{color:var(--soft);flex:none;font-variant-numeric:tabular-nums}
+.done{color:var(--good);font-weight:700;font-size:18px}.prize{color:#ffd97a;font-weight:650;white-space:nowrap}.pick:disabled{opacity:.5}
+.qattr{display:flex;align-items:center;gap:12px;padding:10px 0}.qattr>div{flex:1;min-width:0}.qattr small{display:block;color:var(--soft);font-size:13.5px;margin-bottom:5px}.qattr .bar{height:8px}.qattr>b{width:32px;text-align:right;font-variant-numeric:tabular-nums}
+.qnote{color:var(--soft);font-size:14px;padding-top:8px}
+#prev{display:block;width:160px;height:150px;margin:8px auto 0}.chips .sw{width:44px;padding:0;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}.chips .sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--accent)}
+.lvl button{min-height:36px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -126,21 +144,24 @@ label{display:block;margin-top:14px;font-weight:600;font-size:15px}
         <h1 id="dlabel"></h1>
         <button data-a="day" data-d="1" id="dnext" aria-label="Próximo dia">›</button>
       </div>
-      <div class="score" aria-live="polite"><b id="pts"></b><p id="goaltxt"></p><p class="lvl" id="lvl"></p></div>
+      <div class="score" aria-live="polite"><b id="pts"></b><p id="goaltxt"></p></div><p class="lvl"><button data-a="tab" data-t="quest" id="lvl"></button></p>
     </header>
     <main id="list"></main>
   </div>
+  <div id="p-quest" hidden><div class="stage"><canvas id="stage" role="img" aria-label="Seu herói na jornada"></canvas><span id="zone"></span></div><main id="quest"></main></div>
   <div id="p-hist" hidden><h1 class="page-title">Histórico</h1><main id="hist"></main></div>
   <div id="p-conf" hidden><h1 class="page-title">Ajustes</h1><main id="conf"></main></div>
 </div>
 <nav><div>
   <button data-a="tab" data-t="hoje">Hoje</button>
+  <button data-a="tab" data-t="quest">Quest</button>
   <button data-a="tab" data-t="hist">Histórico</button>
   <button data-a="tab" data-t="conf">Ajustes</button>
 </div></nav>
 <dialog id="dlg"></dialog>
 <input type="file" id="file" accept="application/json,.json" hidden>
 
+<script src="quest.js"></script>
 <script>
 'use strict';
 /* Tipos: sleep (horas) | check | count (unidades) | time (minutos) | sess (o quê + minutos)
@@ -189,6 +210,7 @@ const sg=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
 /* Limpa o que vem do armazenamento ou de um backup importado */
 function clean(r){
   const s={goal:100,pts:{},off:{},custom:[],days:{}};
+  s.q=cleanQ(r&&r.q);
   if(!r||typeof r!=='object')return s;
   s.goal=Math.round(num(r.goal,10,1000,100));
   for(const c of Array.isArray(r.custom)?r.custom:[]){
@@ -234,6 +256,7 @@ function score(a,v){
 }
 const total=k=>Math.max(0,Object.values(S.days[k]||{}).reduce((t,e)=>t+e.s,0));
 function put(id,v,l){
+  tick();
   const d=S.days[cur]??={};
   if(v>0){d[id]={v,s:score(act(id),v)};if(l)d[id].l=l}else delete d[id];
   if(!Object.keys(d).length)delete S.days[cur];
@@ -241,11 +264,6 @@ function put(id,v,l){
 }
 const hm=m=>m<60?m+' min':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
 const hrs=h=>hm(Math.round(h*60));
-function level(){
-  const t=Object.keys(S.days).reduce((a,k)=>a+total(k),0);let n=1;
-  while(t>=50*n*(n+1))n++;
-  return{t,n,left:50*n*(n+1)-t};
-}
 function streak(){let k=today(),n=0;if(total(k)<S.goal)k=add(k,-1);while(total(k)>=S.goal){n++;k=add(k,-1)}return n}
 function rule(a){
   const p=sg(a.p);
@@ -258,15 +276,15 @@ function dayName(k){
 
 function draw(){
   document.querySelectorAll('nav button').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  for(const t of['hoje','hist','conf'])$('#p-'+t).hidden=t!==tab;
-  ({hoje:drawDay,hist:drawHist,conf:drawConf})[tab]();
+  for(const t of['hoje','quest','hist','conf'])$('#p-'+t).hidden=t!==tab;
+  ({hoje:drawDay,quest:drawQuest,hist:drawHist,conf:drawConf})[tab]();
 }
 function drawDay(){
-  const p=total(cur),r=Math.min(1,p/S.goal),L=level();
+  const p=total(cur),r=Math.min(1,p/S.goal);
   $('#dlabel').textContent=dayName(cur);$('#dnext').disabled=cur>=today();
   $('#pts').textContent=p;
   $('#goaltxt').textContent=p>=S.goal?`Meta de ${S.goal} batida!`:`Faltam ${S.goal-p} para a meta`;
-  $('#lvl').textContent=`Nível ${L.n}, faltam ${L.left} para o ${L.n+1}`;
+  $('#lvl').textContent=`${S.q.name} ${mood().t}`;
   $('.sun').style.transform=`translateY(${40-r*150}px)`;
   $('.dawn').style.opacity=Math.min(1,r*2.5);$('.noon').style.opacity=Math.max(0,(r-.5)*2);
   const d=S.days[cur]||{},A=acts();
@@ -288,16 +306,16 @@ function row(a,e){
 
 function drawHist(){
   const end=add(today(),wk*7),ks=[...Array(7)].map((_,i)=>add(end,i-6)),T=ks.map(total);
-  const top=Math.max(S.goal*1.15,...T),H=132,L=level();
+  const top=Math.max(S.goal*1.15,...T),H=132,sum=Object.keys(S.days).reduce((t,k)=>t+total(k),0);
   const days=Object.keys(S.days),best=Math.max(0,...days.map(total));
-  const avg=days.length?Math.round(L.t/days.length):0;
+  const avg=days.length?Math.round(sum/days.length):0;
   const f=k=>dt(k).toLocaleDateString('pt-BR',{day:'numeric',month:'short'});
   const sums={};for(const k of ks)for(const[id,e]of Object.entries(S.days[k]||{}))sums[id]=(sums[id]||0)+e.s;
   const rank=Object.entries(sums).map(([id,s])=>[act(id),s]).filter(x=>x[0]&&x[1]).sort((a,b)=>b[1]-a[1]);
   const n=streak();
   $('#hist').innerHTML=`
   <section><div class="stats">
-    <div><b>${n}</b><span>${n===1?'dia seguido':'dias seguidos'} na meta</span></div><div><b>${L.n}</b><span>nível, ${L.t} pontos</span></div>
+    <div><b>${n}</b><span>${n===1?'dia seguido':'dias seguidos'} na meta</span></div><div><b>${sum}</b><span>pontos no total</span></div>
     <div><b>${best}</b><span>melhor dia</span></div><div><b>${avg}</b><span>média por dia</span></div></div></section>
   <section><div class="card"><div class="week"><button data-a="wk" data-d="-1" aria-label="Semana anterior">‹</button><strong>${f(ks[0])} a ${f(ks[6])}</strong><button data-a="wk" data-d="1" aria-label="Próxima semana" ${wk?'':'disabled'}>›</button></div>
   <div class="chart">${ks.map((k,i)=>`<button data-a="goto" data-k="${k}" class="${T[i]>=S.goal?'hit':''}" aria-label="${f(k)}: ${T[i]} pontos"><em>${T[i]||''}</em><i style="height:${T[i]/top*H}px"></i>${dt(k).toLocaleDateString('pt-BR',{weekday:'short'}).slice(0,3)}</button>`).join('')}
@@ -336,7 +354,8 @@ function newSheet(){
 }
 
 const DO={
-  tab(b){tab=b.t;if(tab==='hoje')cur=today();wk=0;scrollTo(0,0);draw()},
+  ...QUEST_DO,
+  tab(b){tab=b.t;tick();if(tab==='hoje')cur=today();wk=0;scrollTo(0,0);draw()},
   day(b){const k=add(cur,+b.d);if(k<=today()){cur=k;draw()}},
   goto(b){cur=b.k;tab='hoje';scrollTo(0,0);draw()},
   wk(b){wk=Math.min(0,wk+ +b.d);draw()},
@@ -366,7 +385,7 @@ const DO={
   del(b){if(confirm('Excluir esta atividade? Os pontos já ganhos continuam no histórico.')){S.custom=S.custom.filter(a=>a.id!==b.id);delete S.pts[b.id];delete S.off[b.id];save();draw()}},
   exp(){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`idlelife-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)},
   imp(){$('#file').click()},
-  wipe(){if(confirm('Apagar todos os registros e ajustes deste aparelho?')){S=clean();save();draw()}},
+  wipe(){if(confirm('Apagar todos os registros, os ajustes e o herói deste aparelho?')){S=clean();save();draw()}},
 };
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(b){
@@ -389,7 +408,7 @@ document.addEventListener('change',async e=>{
 });
 /* Vira o dia se o app ficou aberto depois da meia-noite */
 document.addEventListener('visibilitychange',()=>{const n=today();if(!document.hidden&&n!==last){if(cur===last&&!$('#dlg').open)cur=n;last=n;draw()}});
-draw();
+tick();draw();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
